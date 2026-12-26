@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "llms-txt-validator"
+version = "1.0.0"
+description = "Validate llms.txt and llms-full.txt files against the llmstxt.org format"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.8"
+authors = [{ name = "blureshot" }]
+keywords = ["llms.txt", "llmstxt", "validator", "markdown", "ai search"]
+
+[project.urls]
+Homepage = "https://github.com/blureshot/llms-txt-validator"
+
+[project.scripts]
+llms-txt-validator = "llms_txt_validator:main"
+
+[tool.setuptools]
+py-modules = ["llms_txt_validator"]

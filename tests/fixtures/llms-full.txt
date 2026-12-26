@@ -1,0 +1,16 @@
+# Example Docs
+
+> Full text of the documentation.
+
+## Quick start
+
+Install the package and call `parse()`.
+
+### Arguments
+
+# A heading inside pasted content is fine in llms-full.txt
+
+```python
+# not a heading, this is a comment in code
+parse("file.csv")
+```

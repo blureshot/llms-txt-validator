@@ -1,0 +1,23 @@
+# .github/workflows/llms-txt-check.yml
+name: llms-txt-check
+on:
+  push:
+    paths: ["public/llms.txt", "public/llms-full.txt"]
+  schedule:
+    - cron: "17 6 * * 1"   # every Monday 06:17 UTC, catches links that went 404
+  workflow_dispatch:
+jobs:
+  llms-txt:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - id: llms
+        uses: blureshot/llms-txt-validator@v1
+        with:
+          files: |
+            public/llms.txt
+            public/llms-full.txt
+          check-links: true
+          max-tokens: 100000
+      - run: echo "${{ steps.llms.outputs.errors }} errors, about ${{ steps.llms.outputs.tokens }} tokens"
+        if: always()

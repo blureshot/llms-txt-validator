@@ -1,0 +1,72 @@
+name: llms.txt validator
+description: Validate llms.txt and llms-full.txt files against the llmstxt.org format, estimate their token size and optionally check every link.
+author: blureshot
+branding:
+  icon: check-square
+  color: green
+inputs:
+  files:
+    description: Files or http(s) URLs to check, separated by spaces, commas or new lines.
+    required: false
+    default: "llms.txt"
+  check-links:
+    description: Request every linked URL and fail on 4xx, 5xx and network errors.
+    required: false
+    default: "false"
+  strict:
+    description: Fail on warnings too.
+    required: false
+    default: "false"
+  max-tokens:
+    description: Warn when a file is estimated above this many tokens. Empty means no limit.
+    required: false
+    default: ""
+  timeout:
+    description: Network timeout in seconds.
+    required: false
+    default: "10"
+outputs:
+  errors:
+    description: Total number of errors.
+    value: ${{ steps.check.outputs.errors }}
+  warnings:
+    description: Total number of warnings.
+    value: ${{ steps.check.outputs.warnings }}
+  tokens:
+    description: Estimated tokens, summed over all files.
+    value: ${{ steps.check.outputs.tokens }}
+runs:
+  using: composite
+  steps:
+    - id: check
+      shell: bash
+      env:
+        LTV_FILES: ${{ inputs.files }}
+        LTV_CHECK_LINKS: ${{ inputs.check-links }}
+        LTV_STRICT: ${{ inputs.strict }}
+        LTV_MAX_TOKENS: ${{ inputs.max-tokens }}
+        LTV_TIMEOUT: ${{ inputs.timeout }}
+      run: |
+        set +e
+        read -r -a files <<< "$(echo "$LTV_FILES" | tr ',\n' '  ')"
+        args=(--timeout "$LTV_TIMEOUT")
+        [ "$LTV_CHECK_LINKS" = "true" ] && args+=(--check-links)
+        [ "$LTV_STRICT" = "true" ] && args+=(--strict)
+        [ -n "$LTV_MAX_TOKENS" ] && args+=(--max-tokens "$LTV_MAX_TOKENS")
+        tool="$GITHUB_ACTION_PATH/llms_txt_validator.py"
+        python3 "$tool" "${args[@]}" --format markdown "${files[@]}" >> "$GITHUB_STEP_SUMMARY"
+        python3 "$tool" "${args[@]}" --format json "${files[@]}" > "$RUNNER_TEMP/llms-txt-report.json"
+        python3 "$tool" "${args[@]}" --github "${files[@]}"
+        rc=$?
+        python3 - "$RUNNER_TEMP/llms-txt-report.json" >> "$GITHUB_OUTPUT" <<'PY'
+        import json, sys
+        try:
+            d = json.load(open(sys.argv[1]))
+        except ValueError:
+            d = []
+        d = d if isinstance(d, list) else [d]
+        print("errors=%d" % sum(r["errors"] for r in d))
+        print("warnings=%d" % sum(r["warnings"] for r in d))
+        print("tokens=%d" % sum(r["tokens_estimate"] for r in d))
+        PY
+        exit $rc

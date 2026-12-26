@@ -1,0 +1,19 @@
+# Example Docs
+
+> Example Docs is a small library for parsing CSV files. This file lists the pages a language model needs to answer questions about it.
+
+The library has no dependencies and runs on Python 3.8 or newer.
+
+## Docs
+
+- [Quick start](https://example.com/docs/quickstart.md): install and first parse
+- [API reference](https://example.com/docs/api.md): every public function
+  with arguments and return values
+
+## Examples
+
+- [Reading large files](https://example.com/examples/large.md)
+
+## Optional
+
+- [Changelog](https://example.com/changelog.md)

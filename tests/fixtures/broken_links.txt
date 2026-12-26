@@ -1,0 +1,11 @@
+# Broken
+
+> Links with syntax problems.
+
+## Docs
+
+- [Missing paren](https://example.com/a.md
+- [Empty url]()
+- Plain text item without a link
+- [Space url](https://example.com/a b.md)
+- [Good](https://example.com/good.md) no colon before notes
