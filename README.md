@@ -30,6 +30,15 @@ llms.txt: FAIL (3 errors, 2 warnings)
 
 Exit codes: `0` no errors, `1` errors found (or warnings with `--strict`), `2` a file or URL could not be read.
 
+## Docker
+
+A small image (python:3.12-slim, no extra packages) is published to GitHub Container Registry:
+
+```sh
+docker run --rm ghcr.io/blureshot/llms-txt-validator https://example.com/llms.txt
+docker run --rm -v "$PWD:/work" ghcr.io/blureshot/llms-txt-validator llms.txt llms-full.txt
+```
+
 ## Use it in a workflow
 
 ```yaml
